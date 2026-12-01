@@ -1,6 +1,22 @@
 const content=document.getElementById("content"),status=document.getElementById("status"),tvTitle=document.getElementById("tvTitle"),ticker=document.getElementById("ticker"),bgimg=document.getElementById("bgimg");
 let playlist=[],index=0,timer=null,watch=null,frameTimer=null;
 const DEFAULT_ITEM={type:"video",url:"https://alreda-screen.web.app/ads/ad8-shop.mp4",title:"فيديو المحل",duration:60};
+const SVC_ITEM={type:"svc",title:"خدماتنا",duration:16};
+function cycleList(){return [SVC_ITEM].concat(playlist.length?playlist:[DEFAULT_ITEM])}
+function attachAudio(src){const a=document.createElement("audio");a.src=src;a.preload="auto";a.autoplay=true;a.onended=next;a.onerror=function(){showStatus("الصوت متوقف")};content.append(a);const p=a.play();if(p&&p.catch)p.catch(function(){setTimeout(function(){if(a.isConnected&&!(a.currentTime>0.15))showStatus("الصوت متوقف · اضغط OK في الريموت لتشغيله")},1800)})}
+function pricesBubbleHtml(){return '<div class="pb-slide"><div class="pb-title">أسعار الكاش والتحويلات</div><div class="pb-cards">'
++'<div class="pb-card"><div class="pb-cardh">فودافون كاش</div><div class="pb-row"><span>تحويل</span><b>5 جنيه</b></div><div class="pb-row"><span>سحب</span><b>10 جنيه</b></div><div class="pb-cap">على كل ألف جنيه · بأقل سعر تحويل</div></div>'
++'<div class="pb-card"><div class="pb-cardh">إنستا باي</div><div class="pb-row"><span>تحويل</span><b>10 جنيه</b></div><div class="pb-row"><span>سحب</span><b>5 جنيه</b></div><div class="pb-cap">على كل ألف جنيه · إيداع واستلام فوري في ثواني</div></div>'
++'<div class="pb-card"><div class="pb-cardh">سحب الفيزا وقبض المرتب</div><div class="pb-row"><span>سحب الفيزا</span><b>10 جنيه</b></div><div class="pb-row"><span>قبض المرتب</span><b>10 جنيه</b></div><div class="pb-cap">على كل ألف جنيه · بكل سهولة وأمان</div></div>'
++'</div><div class="pb-foot">وجميع المحافظ الإلكترونية · فواتير كهرباء وغاز ومياه · مصاريف جامعة طنطا وجميع المصالح الحكومية · شواحن وكابلات وسماعات بأعلى جودة وأحسن سعر · وقريبًا الطباعة والتصوير</div></div>'}
+function mobBubbleHtml(){return '<div class="mb-slide"><div class="mb-top"><div class="mb-title">مبادرة أهلنا</div><div class="mb-disc">خصم 50% على عمولة التحويل</div></div>'
++'<div class="mb-who"><div>مجند<br>في الجيش</div><div>طالب مغترب<br>في جامعة أو معهد</div><div>مريض<br>في المستشفى</div></div>'
++'<div class="mb-conds"><div>لقرايبك من الدرجة الأولى بس<br>وورّي الكاشير الإثبات على موبايلك</div><div>مرة واحدة في الأسبوع<br>لكل رقم</div><div>لأعضاء برنامج<br>هدايا الرضا بس</div></div>'
++'<div class="mb-charity">وأي تبرع لجمعية خيرية من غير أي عمولة · بشرط تكون المحفظة باسم الجمعية نفسها والكاشير بيتأكد من الاسم</div>'
++'<div class="mb-cta">سجل في برنامج هدايا الرضا وخد <b>خصم 5 جنيه</b> على أول تحويلة</div></div>'}
+function playPricesBubble(it){content.innerHTML=pricesBubbleHtml();setBg("");attachAudio(AUDIO)}
+function playMobBubble(it){const base=(it.url||"").replace(/[?#].*$/,"").replace(/\.mp4$/i,"");content.innerHTML=mobBubbleHtml();setBg("");attachAudio(base+".m4a")}
+function svcHtml(){var p='<div class="svc-pill"><span class="txt">',m='</span><span class="svc-chk"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>';return '<div class="svc-slide"><div class="svc-pills">'+p+'فودافون كاش'+m+p+'إنستا باي'+m+p+'أورنج كاش وفوري'+m+p+'شحن رصيد ودفع فواتير'+m+'</div><div class="svc-left"><img class="svc-phone" src="ads/bb/prev-phone-wallet.png" alt=""><div class="svc-feerow"><img src="ads/bb/prev-megaphone.png" alt=""><div class="svc-rbub"><span>عمولة تبدأ من <b>5 جنيه</b> لكل ألف</span></div></div><div class="svc-ybub"><span class="l1">سحب وإيداع</span><span class="l2">في الحال</span></div></div></div>'}
 const LS_PL="alredaPlaylist_v1",LS_CFG="alredaConfig_v1";
 function saveList(a){try{localStorage.setItem(LS_PL,JSON.stringify(a||[]))}catch(e){}}
 function savedList(){try{var a=JSON.parse(localStorage.getItem(LS_PL)||"null");return (a&&a.length)?a:null}catch(e){return null}}
@@ -16,12 +32,12 @@ function mode(){
 }
 function setBg(src){if(bgimg&&bgimg.getAttribute("src")!==src)bgimg.src=src}
 function render(){
-  const list=playlist.length?playlist:[DEFAULT_ITEM];
+  const list=cycleList();
   const it=list[index%list.length];
   content.innerHTML="";clearTimers();
   if(!playlist.length)showStatus("لا توجد إعلانات · عرض الإعلان الافتراضي");
-  if(it.type==="image"){const img=document.createElement("img");img.src=it.url;img.alt=it.title||"إعلان";img.className="land";img.style.objectFit="contain";content.append(img);setBg("")}
-  else if(it.type==="video"){if(mode()==="video")playVideo(it);else if(/ad8-shop|alreda-ad/i.test(String(it.url||"")))playSlides(it);else playMediaSlides(it)}
+  if(it.type==="svc"){content.innerHTML=svcHtml();setBg("")}else if(it.type==="image"){const img=document.createElement("img");img.src=it.url;img.alt=it.title||"إعلان";img.className="land";img.style.objectFit="contain";content.append(img);setBg("")}
+  else if(it.type==="video"){if(mode()==="video")playVideo(it);else if(/ad8-shop|alreda-ad/i.test(String(it.url||"")))playPricesBubble(it);else if(/mobadarat/i.test(String(it.url||"")))playMobBubble(it);else playMediaSlides(it)}
   else{const h=document.createElement("h1");h.textContent=it.title||"";const p=document.createElement("p");p.textContent=it.text||"";content.append(h,p);setBg("")}
   content.classList.remove("fi");void content.offsetWidth;content.classList.add("fi");
   if(timer)clearTimeout(timer);
@@ -87,7 +103,7 @@ function playVideo(it){
     if(noPicture){clearTimers();content.innerHTML="";playSlides(it)}
   },2000);
 }
-function next(){const n=playlist.length||1;index=(index+1)%n;render()}
+function next(){const n=cycleList().length;index=(index+1)%n;render()}
 /* إقلاع من النسخة المحفوظة على التلفزيون — الشاشة تشتغل بدون نت */
 function applyCfg(x){if(!x)return;tvTitle.textContent=(x.title&&x.title.indexOf("مركز خدمات")<0)?x.title:"محل الرضا";setTicker(x.ticker||"أهلاً وسهلاً بكم في محل الرضا")}
 (function boot(){

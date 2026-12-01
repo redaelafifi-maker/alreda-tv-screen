@@ -1,7 +1,8 @@
 /* عامل خدمة الشاشة — يخلي الشاشة تشتغل بدون نت */
-const V="alreda-v43-1";
+const V="alreda-v45-1";
 const CORE=[
-  "/tv2.html","/tv.html","/style.css?v=18","/firebase-config.js","/tv.js?v=38",
+  "/tv2.html","/tv.html","/tv2-classic.html","/style.css?v=20","/style.css?v=18","/firebase-config.js","/tv.js?v=40","/tv-classic.js",
+  "/ads/bb/prev-phone-wallet.png","/ads/bb/prev-tower.png","/ads/bb/prev-megaphone.png","/ads/bb/prev-handshake.png",
   "/ads/ad8-audio9.m4a","/ads/ad8-sharp.mp4","/ads/ad8-bg-poster.jpg",
   "/ads/loyalty-qr.png","/ads/qr-inquiry-noqr.png","/ads/loyalty-qr-tile.png",
   "/ads/land6/s1_0.jpg","/ads/land6/s2_0.jpg","/ads/land6/s3_0.jpg",

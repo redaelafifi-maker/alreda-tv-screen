@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة تحكم شاشة الرضا</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand">الرضا <span>لخدمات الدفع الإلكتروني</span></div><div class="tag">لوحة التحكم</div></header>
+<main>
+<section id="loginCard" class="panel narrow">
+<h1>تسجيل دخول المدير</h1>
+<p class="muted">استخدم البريد وكلمة المرور اللذين أنشأتهما في Firebase Authentication.</p>
+<label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></label>
+<label>كلمة المرور<input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور"></label>
+<button id="loginBtn">دخول</button><p id="loginMsg" class="message"></p>
+</section>
+<section id="dashboard" hidden>
+<div class="welcome panel"><div><h1>إدارة إعلانات الشاشة</h1><p class="muted">أضف إعلاناً أو عدّل المحتوى الذي يظهر على التلفزيون.</p></div><button class="secondary" id="logoutBtn">تسجيل خروج</button></div>
+<div class="grid">
+<section class="panel">
+<h2>إعدادات الشاشة</h2>
+<label>اسم الشاشة<input id="screenTitle" maxlength="70" value="الرضا – مركز خدمات معتمد"></label>
+<label>رسالة أسفل الشاشة<input id="ticker" maxlength="180" placeholder="مثال: أهلاً وسهلاً بكم في محل الرضا"></label>
+<button id="saveConfigBtn">حفظ الإعدادات</button><p id="configMsg" class="message"></p>
+</section>
+<section class="panel">
+<h2 id="formTitle">إضافة إعلان جديد</h2>
+<label>نوع الإعلان<select id="kind"><option value="image">صورة</option><option value="video">فيديو</option><option value="text">إعلان نصي</option></select></label>
+<label>عنوان الإعلان<input id="itemTitle" maxlength="100" placeholder="مثال: عروض وخدمات اليوم"></label>
+<label id="urlWrap">رابط الصورة أو الفيديو<input id="itemUrl" type="url" placeholder="https://..."></label>
+<label id="textWrap" hidden>نص الإعلان<textarea id="itemText" rows="3" placeholder="اكتب الإعلان هنا"></textarea></label>
+<label>مدة العرض بالثواني<input id="duration" type="number" min="5" max="300" value="12"></label>
+<button id="saveItemBtn">إضافة الإعلان</button><button id="cancelEditBtn" class="secondary" hidden>إلغاء التعديل</button><p id="itemMsg" class="message"></p>
+<p class="hint">الصور والفيديوهات تُضاف بروابط عامة مباشرة. لا يوجد رفع ملفات إلى Firebase Storage في هذه النسخة.</p>
+</section>
+</div>
+<section class="panel">
+<div class="listHead"><h2>الإعلانات الحالية</h2><button class="secondary" id="refreshBtn">تحديث القائمة</button></div>
+<div id="itemsList" class="items"><p class="muted">جاري تحميل الإعلانات...</p></div>
+</section>
+</section>
+</main>
+<footer>الرضا لخدمات الدفع الإلكتروني · نظام شاشة الإعلانات</footer>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script><script src="admin.js"></script>
+</body></html>
