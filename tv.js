@@ -37,7 +37,16 @@ function playMediaSlides(it){
   const img=document.createElement("img");
   img.className="land";img.alt=it.title||"إعلان";img.src=base+".png";
   img.style.objectFit="contain";
-  img.onerror=function(){if(!img.isConnected)return;clearTimers();content.innerHTML="";playSlides(it)};
+  img.onerror=function(){
+    if(!img.isConnected)return;
+    img.remove();
+    showStatus("تعذر تحميل صورة الإعلان · عرض بطاقة بديلة");
+    const fallback=document.createElement("div");
+    fallback.className="tv-ad-fallback";
+    fallback.textContent=it.title||"إعلان محل الرضا";
+    fallback.style.cssText="width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:4vw;color:#f0c04a;font:800 clamp(24px,3vw,56px) Cairo,sans-serif;background:linear-gradient(135deg,#24180b,#100a04);border:1px solid rgba(240,180,41,.45);border-radius:12px";
+    content.insertBefore(fallback,a);
+  };
   content.append(img);setBg("");
   const a=document.createElement("audio");
   a.src=base+".m4a";a.preload="auto";a.autoplay=true;a.onended=next;
