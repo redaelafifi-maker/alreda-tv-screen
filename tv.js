@@ -75,6 +75,11 @@ function playSlides(it){
     if(img.getAttribute("src")!==n)img.src=n;
   },200);
 }
+function playVideoFallback(it){
+  content.innerHTML="";
+  if(/ad8-shop|alreda-ad/i.test(String(it.url||"")))playSlides(it);
+  else playMediaSlides(it);
+}
 function playVideo(it){
   setBg(BG_POSTER);
   const v=document.createElement("video");
@@ -84,7 +89,7 @@ function playVideo(it){
   v.autoplay=true;v.muted=false;v.controls=false;v.loop=false;v.preload="auto";
   v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");
   v.onended=next;
-  v.onerror=function(){if(!v.isConnected)return;clearTimers();content.innerHTML="";playSlides(it)};
+  v.onerror=function(){if(!v.isConnected)return;clearTimers();playVideoFallback(it)};
   content.append(v);
   const pr=v.play();
   if(pr&&pr.catch)pr.catch(function(){v.muted=true;const p2=v.play();if(p2&&p2.catch)p2.catch(function(){});showStatus("الصوت متوقف · اضغط OK في الريموت لتشغيله")});
@@ -93,7 +98,7 @@ function playVideo(it){
     let frames=-1;
     try{if(v.getVideoPlaybackQuality)frames=v.getVideoPlaybackQuality().totalVideoFrames}catch(e){}
     const noPicture=v.currentTime>4&&(v.videoWidth===0||frames===0);
-    if(noPicture){clearTimers();content.innerHTML="";playSlides(it)}
+    if(noPicture){clearTimers();playVideoFallback(it)}
   },2000);
 }
 function next(){const n=playlist.length||1;index=(index+1)%n;render()}
