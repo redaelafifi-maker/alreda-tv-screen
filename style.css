@@ -134,3 +134,12 @@ html,body{height:100%}
   .tkservices{grid-template-columns:1fr}
   .tkservices li{padding:.65vh .2vw}
 }
+
+/* v20: reduce clipping risk on short 16:9 TV viewports */
+@media (max-height: 650px) and (min-aspect-ratio: 4/3){
+  .cbar{min-height:58px}
+  .ticker{min-height:48px}
+  .tkmain{grid-template-columns:minmax(175px,18vw) minmax(0,1fr) minmax(175px,18vw)}
+  .tkservices li{padding:.55vh .2vw;font-size:clamp(12px,1vw,18px)}
+  .tklabel{margin-bottom:.8vh}
+}
